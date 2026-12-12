@@ -58,6 +58,15 @@ export const FINDING_TREATMENT_MAP: Record<string, TreatmentSuggestion> = {
   fracture: { primary: ["Restoration", "Crown", "RCT"], secondary: ["Extraction"] },
   fractured_cusp: { primary: ["Crown", "Restoration"], secondary: ["RCT"] },
   laceration_trauma: { primary: ["Suturing", "RCT"], secondary: ["Extraction"] },
+  malalignment: {
+    primary: ["Fixed Orthodontic Treatment", "Clear Aligners"],
+    secondary: ["Appliance & Retainers"],
+  },
+  malalignment_braces: {
+    primary: ["Fixed Orthodontic Treatment"],
+    secondary: ["Appliance & Retainers"],
+  },
+  malalignment_aligners: { primary: ["Clear Aligners"], secondary: ["Appliance & Retainers"] },
   pit_and_fissures: { primary: ["Pit & Fissure Sealant", "Restoration"], secondary: ["Fluoride Application"] },
   plaque: { primary: ["Prophylaxis", "Scaling"], secondary: ["Curettage"] },
   sensitivity: { primary: ["Desensitisation", "Fluoride Application"], secondary: ["Restoration"] },

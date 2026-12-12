@@ -7,6 +7,7 @@ import {
   EXAM_NOTES_MAX,
   FINDING_CATEGORIES,
   QUICK_FINDING_OPTIONS,
+  findingChildren,
   findingLabel,
   surfaceFindingSummary,
   surfaceLabel,
@@ -121,8 +122,13 @@ export default function OralExamFields({
       const current = prev[activeTooth] ?? emptyToothFindings()
       const categoryMap = { ...current[activeCategory] }
       const list = new Set(categoryMap[editingSurface] ?? [])
-      if (list.has(findingKey)) list.delete(findingKey)
-      else list.add(findingKey)
+      if (list.has(findingKey)) {
+        list.delete(findingKey)
+        // Dropping a parent finding drops the appliance choice made under it.
+        for (const child of findingChildren(findingKey)) list.delete(child.value)
+      } else {
+        list.add(findingKey)
+      }
       if (list.size > 0) categoryMap[editingSurface] = [...list]
       else delete categoryMap[editingSurface]
       return { ...prev, [activeTooth]: { ...current, [activeCategory]: categoryMap } }
@@ -134,7 +140,10 @@ export default function OralExamFields({
     setFindings((prev) => {
       const current = prev[activeTooth] ?? emptyToothFindings()
       const categoryMap = { ...current[category] }
-      const list = (categoryMap[surface] ?? []).filter((item) => item !== key)
+      const childKeys = new Set(findingChildren(key).map((child) => child.value))
+      const list = (categoryMap[surface] ?? []).filter(
+        (item) => item !== key && !childKeys.has(item)
+      )
       if (list.length > 0) categoryMap[surface] = list
       else delete categoryMap[surface]
       return { ...prev, [activeTooth]: { ...current, [category]: categoryMap } }
