@@ -38,7 +38,7 @@ export const QUICK_FINDING_OPTIONS = [
   { value: "no", label: "No" },
 ] as const
 
-export type FindingOption = { value: string; label: string }
+export type FindingOption = { value: string; label: string; parent?: string }
 
 /** Findings for the "Tooth Site & Perio" tab (per-surface hard findings + perio). */
 export const TOOTH_SITE_PERIO_FINDINGS: FindingOption[] = [
@@ -52,6 +52,11 @@ export const TOOTH_SITE_PERIO_FINDINGS: FindingOption[] = [
   { value: "fracture", label: "Fracture" },
   { value: "fractured_cusp", label: "Fractured Cusp" },
   { value: "laceration_trauma", label: "Laceration / Trauma" },
+  // Malalignment carries a follow-up appliance choice. The children are only
+  // offered once the parent finding is selected, and are cleared with it.
+  { value: "malalignment", label: "Malalignment" },
+  { value: "malalignment_braces", label: "Braces", parent: "malalignment" },
+  { value: "malalignment_aligners", label: "Aligners", parent: "malalignment" },
   { value: "pit_and_fissures", label: "Pit and Fissures" },
   { value: "plaque", label: "Plaque" },
   { value: "sensitivity", label: "Sensitivity" },
@@ -98,12 +103,31 @@ export const FINDING_CATEGORIES: { key: FindingCategory; label: string; options:
   { key: "hard_tissue", label: "Hard Tissue", options: HARD_TISSUE_FINDINGS },
 ]
 
-const FINDING_LABEL_LOOKUP = new Map<string, string>(
-  [...TOOTH_SITE_PERIO_FINDINGS, ...SOFT_TISSUE_FINDINGS, ...HARD_TISSUE_FINDINGS].map((f) => [
-    f.value,
-    f.label,
-  ])
+const ALL_FINDING_OPTIONS: FindingOption[] = [
+  ...TOOTH_SITE_PERIO_FINDINGS,
+  ...SOFT_TISSUE_FINDINGS,
+  ...HARD_TISSUE_FINDINGS,
+]
+
+const FINDING_OPTION_LOOKUP = new Map<string, FindingOption>(
+  ALL_FINDING_OPTIONS.map((f) => [f.value, f])
 )
+
+/**
+ * A child finding reads as "Malalignment - Braces" wherever the record is shown,
+ * while the picker shows just "Braces" beneath its parent.
+ */
+const FINDING_LABEL_LOOKUP = new Map<string, string>(
+  ALL_FINDING_OPTIONS.map((f) => {
+    const parentLabel = f.parent ? FINDING_OPTION_LOOKUP.get(f.parent)?.label : undefined
+    return [f.value, parentLabel ? `${parentLabel} \u2013 ${f.label}` : f.label]
+  })
+)
+
+/** Options that hang off a parent finding, e.g. the appliance choice under Malalignment. */
+export function findingChildren(parentValue: string): FindingOption[] {
+  return ALL_FINDING_OPTIONS.filter((f) => f.parent === parentValue)
+}
 
 const CATEGORY_FINDING_SETS: Record<FindingCategory, Set<string>> = {
   tooth_site_perio: new Set(TOOTH_SITE_PERIO_FINDINGS.map((f) => f.value)),
